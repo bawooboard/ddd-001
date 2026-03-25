@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>가위바위보 게임</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div class="bg-white p-8 rounded-2xl shadow-xl text-center w-96">
+  <h1 class="text-2xl font-bold mb-4">가위 ✌️ 바위 ✊ 보 ✋</h1>
+
+  <div id="status" class="mb-4 text-lg">게임 시작!</div>
+
+  <div class="flex justify-around mb-6">
+    <button onclick="play('가위')" class="btn">✌️</button>
+    <button onclick="play('바위')" class="btn">✊</button>
+    <button onclick="play('보')" class="btn">✋</button>
+  </div>
+
+  <div class="mb-4">
+    <p>플레이어: <span id="playerScore">0</span></p>
+    <p>컴퓨터: <span id="computerScore">0</span></p>
+  </div>
+
+  <button id="retryBtn" onclick="resetGame()" class="hidden bg-blue-500 text-white px-4 py-2 rounded-xl">
+    다시 도전
+  </button>
+</div>
+
+<style>
+  .btn {
+    font-size: 2rem;
+    padding: 10px;
+    border-radius: 12px;
+    background: #f3f4f6;
+    transition: transform 0.2s;
+  }
+  .btn:hover {
+    transform: scale(1.2);
+  }
+</style>
+
+<script>
+  let playerScore = 0;
+  let computerScore = 0;
+  let gameOver = false;
+
+  function play(playerChoice) {
+    if (gameOver) return;
+
+    const choices = ['가위', '바위', '보'];
+    const computerChoice = choices[Math.floor(Math.random() * 3)];
+
+    let result = '';
+
+    if (playerChoice === computerChoice) {
+      result = '무승부 😐';
+    } else if (
+      (playerChoice === '가위' && computerChoice === '보') ||
+      (playerChoice === '바위' && computerChoice === '가위') ||
+      (playerChoice === '보' && computerChoice === '바위')
+    ) {
+      playerScore++;
+      result = '승리 🎉';
+      animateWin();
+    } else {
+      computerScore++;
+      result = '패배 😢';
+    }
+
+    document.getElementById('status').innerText =
+      `플레이어: ${playerChoice} / 컴퓨터: ${computerChoice} → ${result}`;
+
+    document.getElementById('playerScore').innerText = playerScore;
+    document.getElementById('computerScore').innerText = computerScore;
+
+    checkGame();
+  }
+
+  function checkGame() {
+    if (playerScore === 2 || computerScore === 2) {
+      gameOver = true;
+
+      if (playerScore === 2) {
+        document.getElementById('status').innerText = '최종 승리! 🏆';
+      } else {
+        document.getElementById('status').innerText = '최종 패배 😭';
+      }
+
+      document.getElementById('retryBtn').classList.remove('hidden');
+    }
+  }
+
+  function resetGame() {
+    playerScore = 0;
+    computerScore = 0;
+    gameOver = false;
+
+    document.getElementById('playerScore').innerText = 0;
+    document.getElementById('computerScore').innerText = 0;
+    document.getElementById('status').innerText = '게임 시작!';
+
+    document.getElementById('retryBtn').classList.add('hidden');
+  }
+
+  function animateWin() {
+    const box = document.querySelector('div');
+    box.classList.add('bg-green-100');
+    setTimeout(() => box.classList.remove('bg-green-100'), 300);
+  }
+</script>
+
+</body>
+</html>
